@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aventura do Pedro</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to bottom, #1f2937, #111827);
+      color: white;
+      margin: 0;
+      padding: 12px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #caixa {
+      width: 95%;
+      max-width: 520px;
+      background: #374151;
+      padding: 22px 18px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    #contador {
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    p {
+      line-height: 1.6;
+      font-size: 18px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 18px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #f59e0b;
+      color: #111827;
+      font-weight: bold;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:hover {
+      opacity: 0.95;
+    }
+
+    @media (max-width: 480px) {
+      #caixa {
+        width: 100%;
+        padding: 20px 14px;
+        border-radius: 16px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      p {
+        font-size: 17px;
+      }
+
+      button {
+        font-size: 17px;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="caixa">
+    <div id="contador"></div>
+    <h2 id="titulo"></h2>
+    <p id="texto"></p>
+    <div id="opcoes"></div>
+  </div>
+
+  <script>
+    let passos = 0;
+
+    const historia = {
+      inicio: {
+        titulo: "A aventura do Pedro",
+        texto: "Pedro entrou na floresta encantada 🌳 e encontrou três caminhos misteriosos.",
+        opcoes: [
+          { texto: "Seguir pela trilha da esquerda", destino: "leao" },
+          { texto: "Entrar na caverna escura", destino: "caverna" },
+          { texto: "Atravessar a ponte de madeira", destino: "ponte" }
+        ]
+      },
+
+      leao: {
+        titulo: "O leão guardião",
+        texto: "Pedro encontrou um grande leão 🦁. Ele não parecia bravo, mas observava tudo em silêncio.",
+        opcoes: [
+          { texto: "Falar com o leão", destino: "amizadeLeao" },
+          { texto: "Oferecer uma fruta", destino: "presenteLeao" },
+          { texto: "Voltar correndo", destino: "inicio" }
+        ]
+      },
+
+      amizadeLeao: {
+        titulo: "O teste do leão",
+        texto: "O leão disse: 'Só os corajosos passam. Você quer provar sua coragem ou sua bondade?'",
+        opcoes: [
+          { texto: "Provar coragem", destino: "rio" },
+          { texto: "Provar bondade", destino: "passaros" }
+        ]
+      },
+
+      presenteLeao: {
+        titulo: "Presente especial",
+        texto: "O leão gostou do presente e revelou um atalho secreto por trás das árvores.",
+        opcoes: [
+          { texto: "Seguir o atalho secreto", destino: "tesouro" },
+          { texto: "Ficar amigo do leão", destino: "finalLeao" }
+        ]
+      },
+
+      passaros: {
+        titulo: "Os pássaros perdidos",
+        texto: "Pedro encontrou passarinhos presos em galhos. Ele pode ajudar ou seguir viagem.",
+        opcoes: [
+          { texto: "Ajudar os pássaros", destino: "finalHeroi" },
+          { texto: "Seguir viagem", destino: "rio" }
+        ]
+      },
+
+      rio: {
+        titulo: "O rio brilhante",
+        texto: "Um rio cheio de brilho bloqueia o caminho. Há um barco pequeno e também pedras para pular.",
+        opcoes: [
+          { texto: "Usar o barco", destino: "barco" },
+          { texto: "Pular pelas pedras", destino: "queda" }
+        ]
+      },
+
+      barco: {
+        titulo: "Travessia tranquila",
+        texto: "Pedro atravessou o rio com calma e encontrou um baú dourado no outro lado.",
+        opcoes: [
+          { texto: "Abrir o baú", destino: "tesouro" },
+          { texto: "Ignorar o baú e seguir", destino: "finalSabio" }
+        ]
+      },
+
+      queda: {
+        titulo: "Ops!",
+        texto: "Pedro escorregou numa pedra molhada 😅, mas caiu sentado na grama e não se machucou.",
+        opcoes: [
+          { texto: "Levantar e tentar de novo", destino: "rio" },
+          { texto: "Voltar para o início", destino: "inicio" }
+        ]
+      },
+
+      caverna: {
+        titulo: "A caverna escura",
+        texto: "Na caverna, Pedro ouviu um barulho estranho... e viu duas luzes lá no fundo.",
+        opcoes: [
+          { texto: "Acender uma tocha", destino: "tocha" },
+          { texto: "Andar no escuro mesmo", destino: "morcegos" },
+          { texto: "Sair da caverna", destino: "inicio" }
+        ]
+      },
+
+      tocha: {
+        titulo: "A parede misteriosa",
+        texto: "Com a tocha acesa, Pedro viu desenhos antigos na parede e uma porta escondida.",
+        opcoes: [
+          { texto: "Abrir a porta escondida", destino: "biblioteca" },
+          { texto: "Seguir pelo corredor principal", destino: "tesouro" }
+        ]
+      },
+
+      morcegos: {
+        titulo: "Morcegos!",
+        texto: "Vários morcegos passaram voando 🦇 e Pedro tomou um susto enorme.",
+        opcoes: [
+          { texto: "Correr para fora", destino: "inicio" },
+          { texto: "Se abaixar e esperar", destino: "tocha" }
+        ]
+      },
+
+      biblioteca: {
+        titulo: "Biblioteca secreta",
+        texto: "Pedro encontrou uma biblioteca escondida com um livro mágico em cima de uma mesa.",
+        opcoes: [
+          { texto: "Ler o livro mágico", destino: "finalMago" },
+          { texto: "Guardar o livro e sair", destino: "tesouro" }
+        ]
+      },
+
+      ponte: {
+        titulo: "A ponte de madeira",
+        texto: "A ponte balança bastante 🌉. Do outro lado há um castelo pequeno e uma árvore gigante.",
+        opcoes: [
+          { texto: "Ir para o castelo", destino: "castelo" },
+          { texto: "Ir para a árvore gigante", destino: "arvore" },
+          { texto: "Voltar", destino: "inicio" }
+        ]
+      },
+
+      castelo: {
+        titulo: "O castelo pequeno",
+        texto: "No castelo, uma coruja sábia apareceu e perguntou se Pedro prefere ouro ou conhecimento.",
+        opcoes: [
+          { texto: "Escolher ouro", destino: "tesouro" },
+          { texto: "Escolher conhecimento", destino: "finalSabio" }
+        ]
+      },
+
+      arvore: {
+        titulo: "A árvore gigante",
+        texto: "Na árvore gigante havia uma escada de corda. Lá em cima, dava para ver toda a floresta.",
+        opcoes: [
+          { texto: "Subir a escada", destino: "ninho" },
+          { texto: "Descansar na sombra", destino: "finalPaz" }
+        ]
+      },
+
+      ninho: {
+        titulo: "O ninho dourado",
+        texto: "No alto da árvore, Pedro encontrou um ninho com uma pena brilhante e um mapa.",
+        opcoes: [
+          { texto: "Pegar o mapa", destino: "tesouro" },
+          { texto: "Pegar a pena brilhante", destino: "finalAventureiro" }
+        ]
+      },
+
+      tesouro: {
+        titulo: "Tesouro encontrado!",
+        texto: "Pedro encontrou um tesouro escondido 💰 e voltou para casa muito feliz!",
+        opcoes: [
+          { texto: "Jogar novamente", destino: "reiniciar" }
+        ]
+      },
+
+      finalLeao: {
+        titulo: "Amigo do leão",
+        texto: "Pedro e o leão viraram melhores amigos 🦁❤️. Foi um final feliz e corajoso.",
+        opcoes: [
+          { texto: "Jogar novamente", destino: "reiniciar" }
+        ]
+      },
+
+      finalHeroi: {
+        titulo: "Final de herói",
+        texto: "Pedro ajudou os pássaros e ganhou o título de herói da floresta 🦜✨.",
+        opcoes: [
+          { texto: "Jogar novamente", destino: "reiniciar" }
+        ]
+      },
+
+      finalSabio: {
+        titulo: "Final sábio",
+        texto: "Pedro voltou para casa com muito conhecimento e passou a entender todos os segredos da floresta 📚.",
+        opcoes: [
+          { texto: "Jogar novamente", destino: "reiniciar" }
+        ]
+      },
+
+      finalMago: {
+        titulo: "Final mágico",
+        texto: "Ao ler o livro, Pedro aprendeu magia boa e iluminou toda a floresta ✨.",
+        opcoes: [
+          { texto: "Jogar novamente", destino: "reiniciar" }
+        ]
+      },
+
+      finalPaz: {
+        titulo: "Final tranquilo",
+        texto: "Pedro descansou sob a árvore gigante e ouviu o vento cantar. Foi um dia de paz 🍃.",
+        opcoes: [
+          { texto: "Jogar novamente", destino: "reiniciar" }
+        ]
+      },
+
+      finalAventureiro: {
+        titulo: "Final aventureiro",
+        texto: "Com a pena brilhante, Pedro virou um grande explorador e prometeu voltar para novas missões 🗺️.",
+        opcoes: [
+          { texto: "Jogar novamente", destino: "reiniciar" }
+        ]
+      }
+    };
+
+    function mostrarCena(cena) {
+      if (cena === "reiniciar") {
+        passos = 0;
+        cena = "inicio";
+      } else {
+        passos++;
+      }
+
+      const etapa = historia[cena];
+
+      document.getElementById("contador").innerText = "Passos da aventura: " + passos;
+      document.getElementById("titulo").innerText = etapa.titulo;
+      document.getElementById("texto").innerText = etapa.texto;
+
+      const opcoesDiv = document.getElementById("opcoes");
+      opcoesDiv.innerHTML = "";
+
+      etapa.opcoes.forEach(opcao => {
+        const botao = document.createElement("button");
+        botao.innerText = opcao.texto;
+        botao.onclick = () => mostrarCena(opcao.destino);
+        opcoesDiv.appendChild(botao);
+      });
+    }
+
+    mostrarCena("inicio");
+  </script>
+
+</body>
+</html>
